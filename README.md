@@ -1,8 +1,8 @@
-<a href="https://github.com/bunkerity/bunkerweb">
-  <p align="center">
-    <img alt="BunkerWeb logo" src="https://github.com/bunkerity/bunkerweb/raw/master/misc/logo.png" height="100" width="350" />
-  </p>
-</a>
+<p align="center">
+	<a href="https://github.com/bunkerity/bunkerweb">
+			<img alt="BunkerWeb logo" src="https://github.com/bunkerity/bunkerweb/raw/master/misc/logo.png" height="100" width="350" />
+	</a>
+</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/hello--page-bunkerweb-0b8a82" />
