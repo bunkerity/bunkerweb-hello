@@ -27,7 +27,7 @@ jobs:
       - name: Set up QEMU
         uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
         with:
-          platforms: linux/amd64,linux/386,linux/arm64,linux/arm/v7
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
       - name: Setup Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       - name: Login to Docker Hub
@@ -80,18 +80,16 @@ jobs:
         with:
           context: .
           file: ${{ env.DOCKERFILE }}
-          platforms: linux/amd64,linux/386,linux/arm64,linux/arm/v7
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
           push: true
           tags: ${{ steps.sanitize.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: |
             type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-amd64
-            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-386
             type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-arm64
             type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-armv7
           cache-to: |
             type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-amd64,mode=max
-            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-386,mode=max
             type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-arm64,mode=max
             type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-armv7,mode=max
           outputs: type=registry,oci-mediatypes=true,compression=zstd
