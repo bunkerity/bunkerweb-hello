@@ -12,3 +12,5 @@ COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY nginx/headers.js /etc/nginx/headers.js
 COPY html/ /usr/share/nginx/html/
+
+EXPOSE 8080

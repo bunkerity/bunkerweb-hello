@@ -77,7 +77,7 @@ docker build -t bunkerweb-hello .
 ## Run
 
 ```sh
-docker run --rm -p 80:80 bunkerweb-hello
+docker run --rm -p 80:8080 bunkerweb-hello
 ```
 
 Then visit `http://localhost`.
