@@ -7,7 +7,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/hello--page-bunkerweb-0b8a82" />
   <img src="https://img.shields.io/badge/image-nginx:stable--alpine-0b8a82" />
-  <img src="https://img.shields.io/badge/license-AGPL--3.0-0b8a82" /><br />
+	<img src="https://img.shields.io/badge/license-MIT-0b8a82" />
+	<br/>
   <img src="https://img.shields.io/github/last-commit/bunkerity/bunkerweb-hello" />
 	<img src="https://img.shields.io/github/actions/workflow/status/bunkerity/bunkerweb-hello/main.yml?branch=dev&label=CI%2FCD" />
 </p>
