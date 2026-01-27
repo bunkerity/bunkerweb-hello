@@ -1,0 +1,99 @@
+name: Build and push bunkerweb-hello
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      IMAGE: bunkerweb-hello
+      TAGS: bunkerity/bunkerweb-hello:latest,bunkerity/bunkerweb-hello:v1.0,ghcr.io/bunkerity/bunkerweb-hello:latest,ghcr.io/bunkerity/bunkerweb-hello:v1.0
+      CACHE_FROM: bunkerweb-hello
+      DOCKERFILE: Dockerfile
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@68827325e0b33c7199eb31dd4e31fbe9023e06e6 # v3.0.0
+        with:
+          platforms: linux/amd64,linux/386,linux/arm64,linux/arm/v7
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Login to Docker Hub
+        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+      - name: Login to ghcr
+        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Sanitize tags
+        id: sanitize
+        run: |
+          echo "tags=${TAGS//\~/-}" >> "$GITHUB_OUTPUT"
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        with:
+          images: bunkerity/${{ env.IMAGE }}
+      - name: Build image (amd64 for scan)
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: ${{ env.DOCKERFILE }}
+          platforms: linux/amd64
+          load: true
+          tags: local/${{ env.IMAGE }}:scan
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: |
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-amd64
+          cache-to: type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-amd64,mode=max
+      - name: Check OS vulnerabilities
+        uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8 # v0.33.1
+        with:
+          vuln-type: os
+          skip-dirs: /root/.cargo
+          image-ref: local/${{ env.IMAGE }}:scan
+          format: table
+          exit-code: 1
+          ignore-unfixed: false
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          trivyignores: .trivyignore
+        env:
+          TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db
+      - name: Build and push
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: ${{ env.DOCKERFILE }}
+          platforms: linux/amd64,linux/386,linux/arm64,linux/arm/v7
+          push: true
+          tags: ${{ steps.sanitize.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: |
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-amd64
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-386
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-arm64
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-armv7
+          cache-to: |
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-amd64,mode=max
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-386,mode=max
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-arm64,mode=max
+            type=registry,ref=docker.io/bunkerity/bw-images-cache:${{ env.CACHE_FROM }}-armv7,mode=max
+          outputs: type=registry,oci-mediatypes=true,compression=zstd
+          provenance: true
+          sbom: true
