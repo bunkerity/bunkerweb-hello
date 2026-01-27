@@ -10,7 +10,7 @@
 	<img src="https://img.shields.io/badge/license-MIT-0b8a82" />
 	<br/>
   <img src="https://img.shields.io/github/last-commit/bunkerity/bunkerweb-hello" />
-	<img src="https://img.shields.io/github/actions/workflow/status/bunkerity/bunkerweb-hello/main.yml?branch=dev&label=CI%2FCD" />
+	<img src="https://img.shields.io/github/actions/workflow/status/bunkerity/bunkerweb-hello/main.yml?branch=main&label=CI%2FCD" />
 </p>
 
 <p align="center">
