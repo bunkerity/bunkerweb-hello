@@ -1,4 +1,4 @@
-FROM nginx:stable-alpine@sha256:67cbbcc757a6ce913b33e515b020cfd3923897ad883c452903b1e3487a95a570
+FROM nginx:stable-alpine@sha256:313676e806e25fbc67d448fa236a77b4c3e5fe85311e4680f4a227b354c64f62
 
 LABEL org.opencontainers.image.title="BunkerWeb Hello"
 LABEL org.opencontainers.image.description="BunkerWeb hello image"
